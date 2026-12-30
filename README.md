@@ -2,6 +2,37 @@ SVY21
 =====
 A **Free** and **Open Source** Library to convert between Lat/Lon, and SVY21.
 
+> [!WARNING]
+> **This repository is deprecated and archived.**
+>
+> This library was originally built at Hack & Roll '13 and is no longer maintained. All implementations in this repository share a known **~8.3 cm systematic offset** in Singapore (due to the projection origin being truncated to `(1.366666, 103.833333)` instead of the exact EPSG:3414 origin `1°22'00" N, 103°50'00" E`), along with minor inverse-projection formula bugs (`sec(lat)` instead of `sec(latPrime)` and a sign typo in the 8th-order latitude term).
+>
+> **Use standard geospatial libraries with `EPSG:3414` (SVY21 / Singapore TM) instead:**
+>
+> - **Python (`pyproj`):**
+>   ```python
+>   from pyproj import Transformer
+>
+>   to_svy21 = Transformer.from_crs("EPSG:4326", "EPSG:3414", always_xy=True)
+>   to_wgs84 = Transformer.from_crs("EPSG:3414", "EPSG:4326", always_xy=True)
+>
+>   easting, northing = to_svy21.transform(103.85695034976467, 1.3699278977737488)
+>   lon, lat = to_wgs84.transform(easting, northing)
+>   ```
+> - **JavaScript / TypeScript (`proj4`):**
+>   ```js
+>   import proj4 from "proj4";
+>
+>   proj4.defs(
+>     "EPSG:3414",
+>     "+proj=tmerc +lat_0=1.3666666666666667 +lon_0=103.83333333333333 +k=1 +x_0=28001.642 +y_0=38744.572 +ellps=WGS84 +units=m +no_defs"
+>   );
+>
+>   const [easting, northing] = proj4("EPSG:4326", "EPSG:3414", [103.85695034976467, 1.3699278977737488]);
+>   const [lon, lat] = proj4("EPSG:3414", "EPSG:4326", [easting, northing]);
+>   ```
+> - **Other ecosystems:** [PROJ](https://proj.org/) / [GDAL](https://gdal.org/), [PostGIS](https://postgis.net/) (`ST_Transform(..., 3414)`), [ProjNet](https://github.com/NetTopologySuite/ProjNet4GeoAPI) (.NET), [GeoTools](https://geotools.org/) (Java), or Singapore Land Authority's [OneMap Coordinate Converter API](https://www.onemap.gov.sg/apidocs/coordinate).
+
 ## Usage
 ### Ruby
 The Ruby version is packaged as a [gem](https://rubygems.org/gems/SVY21).
